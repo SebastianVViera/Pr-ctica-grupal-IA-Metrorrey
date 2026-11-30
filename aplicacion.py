@@ -102,7 +102,7 @@ def dibujar_mapa(metro, posiciones, lineas, colores, camino=None, lineas_camino=
             width=7.5,
             ax=ax
         )
-        # Dibujamos encima los tramos con el color real de cada línea utilizada
+        # Dibujamos encima los tramos con el color de cada línea utilizada
         nt.draw_networkx_edges(
             metro,
             posiciones,
@@ -141,7 +141,7 @@ def dibujar_mapa(metro, posiciones, lineas, colores, camino=None, lineas_camino=
             metro,
             posiciones,
             nodelist=[camino[-1]],
-            node_color="crimson",
+            node_color="red",
             node_size=450,
             edgecolors="black",
             linewidths=2,
@@ -174,6 +174,7 @@ def dibujar_mapa(metro, posiciones, lineas, colores, camino=None, lineas_camino=
     for (i, (estacion, (x, y))) in enumerate(posiciones.items()):
         desplazamiento = 0.65 if i % 2 == 0 else -0.65
 
+        # Lo separamos más si es una estación de transbordo, ya que se cruzan con varias líneas
         if estacion in compartidas:
             desplazamiento = 0.9
 
@@ -191,7 +192,7 @@ def dibujar_mapa(metro, posiciones, lineas, colores, camino=None, lineas_camino=
         pos_etiquetas,
         labels=etiquetas_fondo,
         font_size=7,
-        alpha=opacidad_base if camino else 0.9,
+        alpha=opacidad_base,
         verticalalignment="center",
         ax=ax
     )
@@ -217,18 +218,28 @@ def dibujar_mapa(metro, posiciones, lineas, colores, camino=None, lineas_camino=
         Line2D([0], [0], color=colores["Línea 1"], lw=3, label="Línea 1"),
         Line2D([0], [0], color=colores["Línea 2"], lw=3, label="Línea 2"),
         Line2D([0], [0], color=colores["Línea 3"], lw=3, label="Línea 3"),
-        Line2D([0], [0], marker="o", color="w", label="Transbordo", markerfacecolor="gold", markeredgecolor="black", markersize=9),
     ]
+
     if camino:
         elementos_leyenda.extend([
-            Line2D([0], [0], marker="o", color="w", label="Origen", markerfacecolor="limegreen", markeredgecolor="black", markersize=10),
-            Line2D([0], [0], marker="o", color="w", label="Destino", markerfacecolor="crimson", markeredgecolor="black", markersize=10),
+            Line2D([0], [0], marker="o", color="w", label="Origen", markerfacecolor="limegreen",
+                   markeredgecolor="black", markersize=10),
+            Line2D([0], [0], marker="o", color="w", label="Estación intermedia", markerfacecolor="white",
+                   markeredgecolor="black", markeredgewidth=1.5, markersize=9),
+            Line2D([0], [0], marker="o", color="w", label="Destino", markerfacecolor="red", markeredgecolor="black",
+                   markersize=10),
         ])
+    else:
+        elementos_leyenda.append(
+            Line2D([0], [0], marker="o", color="w", label="Transbordo", markerfacecolor="white",
+                   markeredgecolor="black", markeredgewidth=1.5, markersize=9)
+        )
 
     ax.legend(handles=elementos_leyenda, loc="lower left", frameon=True, fontsize=9)
     ax.set_title("Red de Metrorrey (Líneas 1, 2 y 3)", fontsize=14, fontweight="bold")
     ax.margins(x=0.04, y=0.18)
     ax.axis("off")
+    # Ajustamos automáticamente los márgenes para aprovechar el espacio y evitar que se corten las etiquetas
     plt.tight_layout()
 
     return fig
@@ -265,7 +276,7 @@ with st.sidebar:
 
     st.write("")
 
-    # Opción para evitar transbordos
+    # Opción de movilidad reducida para evitar transbordos
     evitar_transbordos = st.checkbox(
         "Movilidad reducida",
         help="Aumenta el tiempo estimado de transbordo en 10 minutos"
@@ -333,6 +344,7 @@ if calcular:
             with col_mapa:
                 # Dibujamos y mostramos el mapa con el camino resaltado
                 figura_ruta = dibujar_mapa(metro, posiciones, lineas, colores, camino, lineas_camino)
+                # Renderizamos el mapa en la interfaz y cerramos la figura para liberar memoria RAM
                 st.pyplot(figura_ruta)
                 plt.close(figura_ruta)
 
