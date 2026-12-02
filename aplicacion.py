@@ -295,7 +295,7 @@ if calcular:
         st.warning("⚠️ La estación de origen y destino son la misma. Por favor, selecciona dos estaciones diferentes.")
 
     else:
-        tiempo_transbordo = 4
+        tiempo_transbordo = 3
         # Aumentamos el tiempo de transbordo en 10 minutos si se desean evitar
         if evitar_transbordos:
             tiempo_transbordo += 10
@@ -318,7 +318,7 @@ if calcular:
 
             # Mostramos los resultados en 3 columnas (tiempo estimado, transbordos y número de estaciones)
             (col1, col2, col3) = st.columns(3)
-            col1.metric("⏱️ Tiempo estimado", f"{int(tiempo)} min {(tiempo%1)*60:.0f} segs")
+            col1.metric("⏱️ Tiempo estimado", f"{int(tiempo)} min")
             col2.metric("🔄 Transbordos", transbordos)
             col3.metric("🚉 Estaciones visitadas", len(camino))
 

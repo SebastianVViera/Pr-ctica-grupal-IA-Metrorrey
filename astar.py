@@ -5,14 +5,14 @@ import heapq
 
 # Tiempos estimados por tramo de cada línea (minutos)
 TIEMPOS_LINEAS = {
-    "Línea 1": 1.7,
-    "Línea 2": 1.9,
-    "Línea 3": 1.75
+    "Línea 1": 2.0,
+    "Línea 2": 2.0,
+    "Línea 3": 2.0
 }
 
 
 def astar(metro, lineas, origen, destino,
-          tiempo_transbordo=4, tiempos_lineas=None,
+          tiempo_transbordo=3, tiempos_lineas=None,
           usar_heuristica=True):
 
     # Utilizar los tiempos definidos para cada línea
